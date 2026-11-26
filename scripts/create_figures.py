@@ -32,7 +32,6 @@ plt.rcParams.update(
         "ytick.color": INK_SECONDARY,
         "xtick.major.width": 0.6,
         "ytick.major.width": 0.6,
-        "legend.frameon": False,
         "pdf.fonttype": 42,
     }
 )
@@ -45,8 +44,8 @@ def style(ax):
         ax.spines[side].set_visible(False)
 
 
-def panel_title(ax, text):
-    ax.set_title(text, loc="left", fontsize=8.5, fontweight="bold", color=INK)
+def panel_label(ax, letter):
+    ax.set_title(letter, loc="left", fontsize=10, fontweight="bold", color=INK)
 
 
 def figure_exact():
@@ -54,14 +53,7 @@ def figure_exact():
     sp = pd.read_csv(Path(CONFIG["EXACT_DIR"]) / "superpopulation.csv")
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.9), constrained_layout=True)
     axes = axes.ravel()
-    for ax, alpha, title in zip(
-        axes[:2],
-        [0.05, 0.34],
-        [
-            "a) One distant GCM\n$1-\\alpha=0.95$",
-            "b) One distant GCM\n$1-\\alpha=0.66$",
-        ],
-    ):
+    for ax, alpha, letter in zip(axes[:2], [0.05, 0.34], ["A", "B"]):
         sub = d[np.isclose(d["alpha"], alpha)]
         for k, L in enumerate(sorted(sub["L"].unique())):
             s = sub[sub["L"] == L]
@@ -71,36 +63,26 @@ def figure_exact():
                 color=PALETTE[k],
                 ls=LINESTYLES[k],
                 lw=1.4,
-                label=f"$L={L}$",
             )
         ax.axhline(1 - alpha, color=INK_SECONDARY, lw=0.8, ls=":")
         ax.set_xlabel(r"$\beta$")
         ax.set_ylabel(r"Coverage of $I_{\mathrm{eCI}}$ for $\mu_L(\theta_0)$")
         ax.set_ylim(-0.02, 1.02)
         style(ax)
-        panel_title(ax, title)
-        ax.legend(loc="lower left", fontsize=7.5, handlelength=2.6)
+        panel_label(ax, letter)
     ax = axes[2]
     L = CONFIG["POPULATION_PANEL_L"]
     sub = sp[(sp["L"] == L) & (sp["rho"] > 0)]
-    methods = [
-        ("coverage_eci", r"$I_{\mathrm{eCI}}$"),
-        ("coverage_mu", r"$I_{\mu}$"),
-        ("coverage_re_t", r"$I_{\mathrm{RE},t}$"),
-        ("coverage_re_sim", r"$I_{\mathrm{RE,sim}}$"),
-    ]
-    for k, (col, lab) in enumerate(methods):
-        ax.plot(
-            sub["rho"], sub[col], color=PALETTE[k], ls=LINESTYLES[k], lw=1.4, label=lab
-        )
+    methods = ["coverage_eci", "coverage_mu", "coverage_re_t", "coverage_re_sim"]
+    for k, col in enumerate(methods):
+        ax.plot(sub["rho"], sub[col], color=PALETTE[k], ls=LINESTYLES[k], lw=1.4)
     ax.axhline(0.95, color=INK_SECONDARY, lw=0.8, ls=":")
     ax.set_xscale("log")
     ax.set_xlabel(r"$\tau^2 / V$")
     ax.set_ylabel(r"Coverage for $\mu_{\infty}(\theta_0)$")
     ax.set_ylim(0.4, 1.01)
     style(ax)
-    panel_title(ax, f"c) Random-effects model\n$L={L}$, $1-\\alpha=0.95$")
-    ax.legend(loc="lower left", fontsize=7.5, handlelength=2.6)
+    panel_label(ax, "C")
     out = Path(CONFIG["OUTPUT_DIR"])
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / "exact_coverage.pdf")
@@ -119,31 +101,18 @@ def figure_superpopulation():
         squeeze=False,
     )
     axes = axes[0]
-    methods = [
-        ("coverage_eci", r"$I_{\mathrm{eCI}}$"),
-        ("coverage_mu", r"$I_{\mu}$"),
-        ("coverage_re_t", r"$I_{\mathrm{RE},t}$"),
-        ("coverage_re_sim", r"$I_{\mathrm{RE,sim}}$"),
-    ]
+    methods = ["coverage_eci", "coverage_mu", "coverage_re_t", "coverage_re_sim"]
     for j, (ax, L) in enumerate(zip(axes, Ls)):
         sub = s[(s["L"] == L) & (s["rho"] > 0)]
-        for k, (col, lab) in enumerate(methods):
-            ax.plot(
-                sub["rho"],
-                sub[col],
-                color=PALETTE[k],
-                ls=LINESTYLES[k],
-                lw=1.4,
-                label=lab,
-            )
+        for k, col in enumerate(methods):
+            ax.plot(sub["rho"], sub[col], color=PALETTE[k], ls=LINESTYLES[k], lw=1.4)
         ax.axhline(0.95, color=INK_SECONDARY, lw=0.8, ls=":")
         ax.set_xscale("log")
         ax.set_xlabel(r"$\tau^2 / V$")
         ax.set_ylim(0.4, 1.01)
         style(ax)
-        panel_title(ax, f"{chr(97 + j)}) $L={L}$")
+        panel_label(ax, chr(65 + j))
     axes[0].set_ylabel(r"Coverage for $\mu_{\infty}(\theta_0)$")
-    axes[0].legend(loc="lower left", fontsize=7.5, handlelength=2.6)
     fig.savefig(Path(CONFIG["OUTPUT_DIR"]) / "superpopulation_coverage.pdf")
     plt.close(fig)
 
@@ -159,11 +128,7 @@ def figure_reanalysis():
     dec["time"] = dec["time"].astype(int)
     fig = plt.figure(figsize=(7.2, 5.0), constrained_layout=True)
     gs = fig.add_gridspec(2, 3)
-    titles = {
-        "total": "a) Total",
-        "00_74": r"b) $<75$ years",
-        "75plus": r"c) $\geq 75$ years",
-    }
+    letters = {"total": "A", "00_74": "B", "75plus": "C"}
     pos = {"total": (0, 0), "00_74": (0, 1), "75plus": (0, 2)}
     col = PALETTE[0]
     for age in ["total", "00_74", "75plus"]:
@@ -176,7 +141,6 @@ def figure_reanalysis():
             color=col,
             alpha=0.18,
             lw=0,
-            label=r"$I_{\mathrm{eCI}}$",
         )
         ax.fill_between(
             s["time"],
@@ -185,32 +149,23 @@ def figure_reanalysis():
             color=col,
             alpha=0.45,
             lw=0,
-            label=r"$I_{\mu}$",
         )
-        ax.plot(s["time"], s["fit"], color=INK, lw=1.2, label=r"$\widehat{\mu}$")
+        ax.plot(s["time"], s["fit"], color=INK, lw=1.2)
         ax.set_xlabel("Decade")
         ax.set_ylabel("Annual heat-related deaths")
         style(ax)
-        panel_title(ax, titles[age])
-        if age == "total":
-            ax.legend(loc="upper left", fontsize=7.5)
+        panel_label(ax, letters[age])
     ax = fig.add_subplot(gs[1, :])
     per = r[r["aggregation"] != "decade"]
     labels, x = [], 0
     ages = ["total", "00_74", "75plus"]
     for period, plabel in [
         ("gwl", r"$2\,^{\circ}$C warming level"),
-        ("endcentury", "2079--2099"),
+        ("endcentury", "2079\u20132099"),
     ]:
         for age in ages:
             s = per[(per["aggregation"] == period) & (per["age_group"] == age)].iloc[0]
-            for k, (m, lab) in enumerate(
-                [
-                    ("eci", r"$I_{\mathrm{eCI}}$"),
-                    ("mu", r"$I_{\mu}$"),
-                    ("re_t", r"$I_{\mathrm{RE},t}$"),
-                ]
-            ):
+            for k, m in enumerate(["eci", "mu", "re_t"]):
                 xx = x + (k - 1) * 0.22
                 ax.plot(
                     [xx, xx],
@@ -218,16 +173,8 @@ def figure_reanalysis():
                     color=PALETTE[k],
                     lw=2.0,
                     solid_capstyle="round",
-                    label=lab if x == 0 else None,
                 )
-            ax.plot(
-                [x],
-                [s["fit"]],
-                "o",
-                color=INK,
-                ms=4,
-                label=r"$\widehat{\mu}$" if x == 0 else None,
-            )
+            ax.plot([x], [s["fit"]], "o", color=INK, ms=4)
             labels.append(
                 f"{plabel.replace('$2', '$2').replace('warming level', 'WL')}\n"
                 + {"total": "Total", "00_74": "<75", "75plus": "≥75"}[age]
@@ -238,8 +185,7 @@ def figure_reanalysis():
     ax.set_xticklabels(labels, fontsize=7.5)
     ax.set_ylabel("Annual heat-related deaths")
     style(ax)
-    panel_title(ax, "d) 21-year periods")
-    ax.legend(loc="upper left", fontsize=7.5, ncol=4)
+    panel_label(ax, "D")
     fig.savefig(Path(CONFIG["OUTPUT_DIR"]) / "reanalysis_london.pdf")
     plt.close(fig)
 

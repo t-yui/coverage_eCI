@@ -246,7 +246,7 @@ def table_projection_random(s, alpha, name):
     lines = [
         r"\begin{tabular}{llccccccc}",
         r"\toprule",
-        r" & & \multicolumn{4}{c}{Coverage for $\mu_{\infty}(\theta_0)$} & \multicolumn{2}{c}{Coverage for $H_{\mathrm{new}}(\theta_0)$} & \\",
+        r" & & \multicolumn{4}{c}{Coverage for $\mu_{\infty}(\boldsymbol{\theta}_0)$} & \multicolumn{2}{c}{Coverage for $H_{\mathrm{new}}(\boldsymbol{\theta}_0)$} & \\",
         r"\cmidrule(lr){3-6} \cmidrule(lr){7-8}",
         r"$D$ & $L$ & $I_{\mathrm{eCI}}$ & $I_{\mu}$ & $I_{\mathrm{RE},t}$ & $I_{\mathrm{RE,sim}}$ & $I_{\mathrm{eCI}}$ & $I_{\mathrm{new}}$ & Width ratio \\",
         r"\midrule",
@@ -365,7 +365,7 @@ def table_reanalysis_gcm():
     lines = [
         r"\begin{tabular}{lllrccc}",
         r"\toprule",
-        r"Period & Age group & GCM & $H_l(\widehat{\theta})$ & Percentiles & SD & Share \\",
+        r"Period & Age group & GCM & $H_l(\widehat{\boldsymbol{\theta}})$ & Percentiles & SD & Share \\",
         r"\midrule",
     ]
     for j, period in enumerate(["gwl", "endcentury"]):
